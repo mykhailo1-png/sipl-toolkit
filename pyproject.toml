@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sipl-toolkit"
+version = "1.0.0"
+description = "Parser, AST builder, interpreter, tracer, and visualizer for the SIPL language"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "lark>=1.1.9",
+]
+
+[project.scripts]
+sipl = "sipl_toolkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sipl_toolkit = ["grammar/*.lark"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

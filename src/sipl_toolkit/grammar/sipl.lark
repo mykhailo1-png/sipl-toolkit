@@ -1,0 +1,59 @@
+﻿// NP1: <програма> ::= begin <оператор> end
+start: "begin" stmt "end"
+
+// NS1-NS6: <оператор>
+?stmt: seq_stmt
+
+seq_stmt: single_stmt (";" single_stmt)*
+
+?single_stmt: "skip"                                                -> skip_stmt
+            | IDENT ":=" arith_expr                                 -> assign_stmt
+            | "if" bool_expr "then" single_stmt "else" single_stmt  -> if_stmt
+            | "while" bool_expr "do" single_stmt                    -> while_stmt
+            | "begin" stmt "end"                                    -> block_stmt
+
+// NA1-NA6: <вираз>
+?arith_expr: arith_expr "+" term            -> add
+           | arith_expr "-" term            -> sub
+           | term
+
+?term: term "*" factor                      -> mul
+     | term "div" factor                    -> div
+     | term "mod" factor                    -> mod
+     | factor
+
+?factor: "-" factor                         -> neg
+       | "+" factor                         -> pos
+       | INT                                -> int_lit
+       | IDENT                              -> var_ref
+       | "(" arith_expr ")"
+
+// NB1-NB5: <умова>
+?bool_expr: bool_expr _OR_OP bool_term      -> or_op
+          | bool_term
+
+?bool_term: bool_term _AND_OP bool_factor   -> and_op
+          | bool_factor
+
+?bool_factor: _NOT_OP bool_factor           -> not_op
+            | "true"                        -> true_lit
+            | "false"                       -> false_lit
+            | comparison
+            | "(" bool_expr ")"
+
+comparison: arith_expr COMP_OP arith_expr
+
+_OR_OP: "∨" | "\\/" | /\bor\b/
+_AND_OP: "∧" | "/\\" | /\band\b/
+_NOT_OP: "¬" | "~" | /\bnot\b/
+COMP_OP: "=" | "<>" | "!=" | "<=" | ">=" | "<" | ">"
+
+// NV, NN: <змінна>, <число>
+IDENT: /(?!\b(?:skip|if|then|else|while|do|begin|end|true|false|and|or|not|div|mod)\b)[a-zA-Z_][a-zA-Z0-9_]*/
+INT: /[0-9]+/
+
+COMMENT: /(#|\/\/)[^\n]*/
+
+%import common.WS
+%ignore WS
+%ignore COMMENT

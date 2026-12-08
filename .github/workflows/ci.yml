@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest pytest-cov
+
+      - name: Run pytest with coverage
+        run: |
+          pytest --cov=sipl_toolkit --cov-report=term-missing --cov-fail-under=85
+
+      - name: Smoke-test CLI commands
+        run: |
+          sipl check examples/valid/07_factorial.sipl
+          sipl run examples/valid/07_factorial.sipl --state N=5 --json
+          sipl visualize examples/valid/05_if_else.sipl --tree ast --format svg -o /tmp/ast.svg
+          sipl visualize examples/valid/05_if_else.sipl --tree cst --format html -o /tmp/cst.html

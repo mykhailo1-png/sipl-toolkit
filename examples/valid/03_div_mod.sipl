@@ -1,0 +1,1 @@
+begin Q := 17 div 5; R := 17 mod 5 end

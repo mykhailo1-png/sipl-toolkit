@@ -1,0 +1,1 @@
+begin if X >= 0 then begin A := X; B := 1 end else begin A := -X; B := 0 end end

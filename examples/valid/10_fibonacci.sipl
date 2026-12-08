@@ -1,0 +1,1 @@
+begin A := 0; B := 1; I := 0; while I < N do begin T := A + B; A := B; B := T; I := I + 1 end end
